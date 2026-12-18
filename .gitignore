@@ -1,0 +1,36 @@
+# Derleme ve test çıktıları
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+*.trx
+*.coverage
+*.coveragexml
+
+# Yerel IDE ayarları
+**/.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Yerel ayarlar ve günlükler
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.log
+
+# Oluşturulan çıktılar ve teslim arşivleri
+/sonuc.jsonl
+/sonuclar*.jsonl
+/gunluk*.jsonl
+/actual.jsonl
+*.zip
+*.7z
+*.bak
+*.tmp
+Thumbs.db
+.DS_Store

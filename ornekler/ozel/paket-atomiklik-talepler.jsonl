@@ -1,0 +1,5 @@
+{"varis_ms":0,"islem_ms":1,"tur":"paket","kullanici":"u1","kalemler":[{"kaynak":"LAB","slot":1},{"kaynak":"LAB","slot":2}]}
+{"varis_ms":0,"islem_ms":1,"tur":"rezervasyon","kullanici":"u1","kaynak":"LAB","slot":1}
+{"varis_ms":0,"islem_ms":1,"tur":"paket","kullanici":"u1","kalemler":[{"kaynak":"LAB","slot":1},{"kaynak":"LAB","slot":1}]}
+{"varis_ms":0,"islem_ms":1,"tur":"rezervasyon","kullanici":"u1","kaynak":"LAB","slot":99}
+{"varis_ms":0,"islem_ms":1,"tur":"rezervasyon","kullanici":"u2","kaynak":"LAB","slot":1}

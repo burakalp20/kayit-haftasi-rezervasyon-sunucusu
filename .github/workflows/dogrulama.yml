@@ -1,0 +1,29 @@
+name: Windows ve Linux dogrulama
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Cekirdek ve web testleri
+        run: dotnet test KayitHaftasiRezervasyon/KayitHaftasiRezervasyon.sln --configuration Release
+      - name: Linux teslim betigi
+        if: runner.os == 'Linux'
+        run: |
+          chmod +x calistir.sh
+          ./calistir.sh ornekler/gun6-baslangic.json ornekler/gun6-talepler.jsonl > actual.jsonl
+          diff --strip-trailing-cr ornekler/gun6-beklenen.jsonl actual.jsonl
+      - name: Windows teslim betigi
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $actual = & ./calistir.bat ornekler/gun6-baslangic.json ornekler/gun6-talepler.jsonl
+          if ($LASTEXITCODE -ne 0) { throw 'Betik basarisiz' }
+          $expected = Get-Content ornekler/gun6-beklenen.jsonl
+          if (Compare-Object $actual $expected -SyncWindow 0) { throw 'Beklenen cikti farkli' }

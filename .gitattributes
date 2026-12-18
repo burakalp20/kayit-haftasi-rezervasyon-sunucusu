@@ -1,0 +1,12 @@
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cs text
+*.cshtml text
+*.css text
+*.js text
+*.json text
+*.jsonl text
+*.md text eol=lf
+*.yml text eol=lf
+*.ico binary

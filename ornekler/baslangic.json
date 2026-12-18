@@ -1,0 +1,25 @@
+{
+    "politika": "RR",
+    "isci_sayisi": 2,
+    "kuantum_ms": 20,
+    "baglam_ms": 5,
+    "yaslanma_ms": 50,
+    "roller": {
+        "OGRENCI": {
+            "oncelik": 1,
+            "kota": 2
+        }
+    },
+    "kaynaklar": [
+        {
+            "id": "LAB-1",
+            "slot_sayisi": 2
+        }
+    ],
+    "kullanicilar": [
+        {
+            "id": "u1",
+            "rol": "OGRENCI"
+        }
+    ]
+}

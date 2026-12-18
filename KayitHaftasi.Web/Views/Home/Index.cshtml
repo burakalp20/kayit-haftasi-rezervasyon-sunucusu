@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Simülasyon";
+}
+<h1 class="sr-only">Rezervasyon simülasyonu</h1>
+<div class="page-actions">
+    <button type="button" id="ornek-yukle" class="button secondary">Örnek dosyaları yükle <span aria-hidden="true">↗</span></button>
+</div>
+<div class="workspace">
+    <aside class="settings">
+        <form id="simulasyon-formu">
+            @Html.AntiForgeryToken()
+            <div class="panel-title"><span class="step">01</span><div><h2>Deneyi hazırlayın</h2><p>İki dosya, tek çalıştırma.</p></div></div>
+            <label class="upload-box" for="baslangic-dosyasi"><span class="file-type">JSON</span><strong>Başlangıç dosyası</strong><span id="baslangic-adi">Roller, kaynaklar ve çalışma ayarları</span><input id="baslangic-dosyasi" type="file" accept=".json,application/json" /></label>
+            <label class="upload-box" for="talep-dosyasi"><span class="file-type">JSONL</span><strong>Talep dosyası</strong><span id="talep-adi">Her satırda bir rezervasyon işlemi</span><input id="talep-dosyasi" type="file" accept=".jsonl,.json,.txt" /></label>
+            <div class="settings-heading"><h3>Çalışma ayarları</h3><span>ms</span></div>
+            <label class="check-line"><input type="checkbox" id="ayarlari-degistir" /> Ayarları elle değiştir</label>
+            <p class="field-help" id="ayar-aciklamasi">Dosyanın içindeki ayarlar kullanılacak.</p>
+            <fieldset id="ayarlar" disabled>
+                <legend class="sr-only">Simülasyon ayarları</legend>
+                <label>Zamanlama politikası<select id="politika"><option value="FCFS">FCFS · İlk gelen</option><option value="SJF">SJF · En kısa iş</option><option value="ONCELIK">Öncelik · Yaşlandırmalı</option><option value="RR" selected>Round Robin · Döngüsel</option></select></label>
+                <div class="input-pair"><label>İşçi sayısı<input id="isci" type="number" min="1" value="2" required /></label><label>Kuantum (ms)<input id="kuantum" type="number" min="1" value="20" required /></label></div>
+                <div class="input-pair"><label>Bağlam (ms)<input id="baglam" type="number" min="0" value="5" required /></label><label>Yaşlanma (ms)<input id="yaslanma" type="number" min="1" value="50" required /></label></div>
+            </fieldset>
+            <button type="submit" id="calistir" class="button primary"><span aria-hidden="true">▶</span> Simülasyonu çalıştır</button>
+            <div class="mode-buttons"><button type="submit" name="calisma-modu" value="karsilastirma" class="button secondary">Dört politikayı karşılaştır</button><button type="submit" name="calisma-modu" value="canli" class="button secondary">Canlı modu başlat</button><button type="button" id="durdur" class="button secondary" hidden>Çalışmayı durdur</button></div><p class="limits">Büyük sonuçlar sayfalanır. Dosya ayarları korunur.</p>
+        </form>
+    </aside>
+    <section class="results-area" id="sonuclar" aria-label="Simülasyon sonuçları">
+        <div id="bildirim" class="notice" role="status" aria-live="polite" tabindex="-1">Başlamak için dosyalarınızı seçin veya hazır örneği yükleyin.</div>
+        <section id="karsilastirma" class="card" hidden aria-label="Politika karşılaştırması"><div class="card-heading"><div><span class="section-number">DÖRT POLİTİKA / AYNI GİRDİ</span><h2>Politika karşılaştırması</h2></div></div><div id="karsilastirma-ozet" class="table-scroll"></div><div id="politika-secimi" class="toolbar"></div><p id="degisen-aciklama" class="table-summary"></p><div id="degisen-tablo" class="table-scroll"></div><div class="toolbar"><button id="degisen-once" class="button secondary" type="button">Önceki</button><span id="degisen-sayfa"></span><button id="degisen-sonra" class="button secondary" type="button">Sonraki</button></div></section>
+        <section id="canli-panel" class="card" hidden aria-label="Canlı çalışma"><div class="card-heading"><h2>Canlı çalışma</h2><button id="gunluk-indir" class="button secondary" type="button" disabled>Günlüğü indir</button></div><div class="live-body"><progress id="canli-cubuk" max="1" value="0"></progress><p id="canli-durum" role="status"></p><p id="canli-dogrulama"></p><p class="field-help">Canlı modda FIFO kullanılır; varış, politika, kuantum ve bağlam süreleri uygulanmaz.</p><h3>Bu girdinin son çalıştırmaları</h3><div id="canli-gecmis" class="table-scroll"></div></div></section>
+        <div id="bos-durum" class="empty-state">
+            <div class="empty-illustration" aria-hidden="true"><span class="mock-label">01</span><i></i><i></i><i></i><span class="mock-label">02</span><i></i><i></i><i></i></div>
+            <p class="eyebrow">HER TALEBİN BİR ZAMANI VAR</p><h2>Sonuçlar burada şekillenecek.</h2>
+            <p>Bir çalıştırmayla kabul ve ret kararlarını,<br />bekleme sürelerini ve işçilerin çizelgesini görün.</p>
+            <div class="empty-steps"><span>01 / Dosyaları seç</span><span>02 / Çalıştır</span><span>03 / İncele</span></div>
+        </div>
+        <div id="sonuc-icerigi" hidden>
+            <div class="result-heading"><div><p class="eyebrow">ÇALIŞTIRMA SONUCU</p><h2 id="sonuc-basligi">Simülasyon tamamlandı</h2><p id="kullanilan-ayarlar"></p></div><button id="indir" type="button" class="button secondary">JSONL indir ↓</button></div>
+            <div id="olculer" class="metrics"></div>
+            <section class="card timeline-card" aria-labelledby="cizelge-basligi">
+                <div class="card-heading"><div><span class="section-number">02 / ZAMAN</span><h2 id="cizelge-basligi">İşçi zaman çizelgesi</h2></div><label class="zoom-label">Yakınlaştır<select id="yakinlastir"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+                <div class="legend"><span><i class="legend-work"></i>Çalışma parçası</span><span><i class="legend-context"></i>Bağlam değişimi</span><span><i class="legend-reject"></i>× Reddedilen son parça</span><span>Boş alan: işçi boşta</span></div>
+                <div class="toolbar"><label>Başlangıç (ms)<input type="number" id="pencere-bas" min="0" value="0" /></label><label>Bitiş (ms)<input type="number" id="pencere-son" min="1" value="100" /></label><button type="button" id="pencere-uygula" class="button secondary">Aralığı göster</button><button type="button" id="isci-once" class="button secondary">Önceki işçiler</button><span id="isci-sayfa"></span><button type="button" id="isci-sonra" class="button secondary">Sonraki işçiler</button></div>
+                <div class="timeline-scroll" tabindex="0" aria-label="Yatay kaydırılabilir zaman çizelgesi"><div id="cizelge"></div></div>
+                <div id="parca-detayi" class="piece-detail" aria-live="polite">Bir çalışma parçasını seçerek ayrıntılarını inceleyin.</div>
+            </section>
+            <section class="card" aria-label="Zamanda gezinme"><div class="card-heading"><div><span class="section-number">ANLIK DURUM</span><h2>Zamanda gezinme</h2></div></div><div class="live-body"><label for="an-kaydir">İncelenecek an (ms)</label><input id="an-kaydir" type="range" min="0" max="1" value="0" step="1" /><div class="toolbar"><input id="an-ms" type="number" min="0" value="0" aria-label="İncelenecek milisaniye" /><button id="ani-incele" class="button secondary" type="button">Anı incele</button><span id="an-bildirim" role="status"></span></div><p class="field-help">Gösterim, seçilen andaki bitişler, gelişler ve atamalar işlendikten sonradır.</p><h3>Hazır kuyruk · seçim sırası</h3><p id="hazir-kuyruk" class="queue-view">Bir an seçip inceleyin.</p><h3>İşçiler</h3><div id="an-iscileri" class="state-grid"></div><h3>Slot sahipleri</h3><div id="an-slotlari" class="table-scroll"></div><div class="toolbar"><button id="slot-once" class="button secondary" type="button">Önceki slotlar</button><span id="slot-sayfa"></span><button id="slot-sonra" class="button secondary" type="button">Sonraki slotlar</button></div></div></section>
+            <section class="card table-card" aria-labelledby="tablo-basligi">
+                <div class="card-heading"><div><span class="section-number">03 / KARARLAR</span><h2 id="tablo-basligi">Talep sonuçları</h2></div><label class="filter-label">Göster<select id="durum-filtresi"><option value="HEPSI">Tüm talepler</option><option value="TAMAM">Kabul edilenler</option><option value="RED">Reddedilenler</option></select></label></div>
+                <div class="toolbar"><label>Talep ara<input id="talep-ara" type="search" placeholder="No, kullanıcı veya hedef" /></label></div><div class="table-scroll"><table><caption class="sr-only">Sütun başlıklarındaki düğmeler ile sıralanabilir talep sonuçları. Süreler milisaniyedir.</caption><thead><tr>
+                    <th scope="col" aria-sort="ascending"><button data-sort="numara">No ↕</button></th><th scope="col"><button data-sort="kullanici">Kullanıcı ↕</button></th><th scope="col"><button data-sort="tur">İşlem ↕</button></th><th scope="col"><button data-sort="hedef">Hedef ↕</button></th>
+                    <th scope="col"><button data-sort="varisMs">Varış ↕</button></th><th scope="col"><button data-sort="islemMs">Süre ↕</button></th><th scope="col"><button data-sort="baslamaMs">Başlama ↕</button></th><th scope="col"><button data-sort="bitisMs">Bitiş ↕</button></th>
+                    <th scope="col"><button data-sort="beklemeMs">Bekleme ↕</button></th><th scope="col"><button data-sort="isci">İşçi ↕</button></th><th scope="col"><button data-sort="durum">Karar ↕</button></th>
+                </tr></thead><tbody id="talep-satirlari"></tbody></table></div>
+                <div class="toolbar"><button id="tablo-once" class="button secondary" type="button">Önceki sayfa</button><span id="tablo-sayfa"></span><button id="tablo-sonra" class="button secondary" type="button">Sonraki sayfa</button></div><p id="tablo-ozeti" class="table-summary"></p>
+            </section>
+        </div>
+    </section>
+</div>
+

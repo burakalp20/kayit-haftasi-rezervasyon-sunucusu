@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KayitHaftasi.Core\KayitHaftasi.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\ornekler\baslangic.json" Link="Ornekler\baslangic.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\ornekler\talepler.jsonl" Link="Ornekler\talepler.jsonl" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
